@@ -5,51 +5,58 @@ export default function NavBar({ currentView, onViewChange }) {
 
   return (
     <header style={{
-      background: 'var(--navy-mid)',
-      borderBottom: '1px solid var(--navy-border)',
+      background: 'var(--teal-dark)',
+      borderBottom: '3px solid var(--red)',
       padding: '0 1.5rem',
-      height: '60px',
+      height: '64px',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
       position: 'sticky',
       top: 0,
       zIndex: 50,
+      boxShadow: 'var(--shadow-md)',
     }}>
       {/* Logo */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <div className="w-8 h-8 rounded-lg flex items-center justify-center"
-          style={{ background: 'linear-gradient(135deg, var(--accent), #2a8fa8)' }}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5">
-            <path d="M3 17l4-8 4 4 4-6 4 10"/>
-          </svg>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <img
+          src="/logo-dog.png"
+          alt="Verbier Delivery"
+          style={{ height: '40px', width: 'auto', filter: 'brightness(0) invert(1)' }}
+        />
+        <div style={{ borderLeft: '1px solid rgba(255,255,255,0.2)', paddingLeft: '12px' }}>
+          <div style={{ color: 'white', fontWeight: 700, fontSize: '0.95rem', letterSpacing: '-0.01em', lineHeight: 1.2 }}>
+            Verbier Delivery
+          </div>
+          <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.68rem', fontWeight: 500, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+            Staff Scheduler
+          </div>
         </div>
-        <span style={{ fontFamily: 'Syne', fontWeight: 700, fontSize: '1rem', color: 'var(--ice)' }}>
-          PeakRota
-        </span>
       </div>
 
       {/* Nav tabs — manager only */}
       {user?.role === 'manager' && (
-        <nav style={{ display: 'flex', gap: '4px' }}>
+        <nav style={{ display: 'flex', gap: '2px' }}>
           {[
-            { id: 'calendar', label: 'Calendar' },
+            { id: 'calendar', label: 'Schedule' },
             { id: 'manage', label: 'Manage' },
           ].map(tab => (
             <button
               key={tab.id}
               onClick={() => onViewChange(tab.id)}
               style={{
-                padding: '6px 14px',
-                borderRadius: '8px',
+                padding: '8px 18px',
+                borderRadius: '6px',
                 fontSize: '0.85rem',
-                fontWeight: 500,
+                fontWeight: 600,
                 border: 'none',
                 cursor: 'pointer',
                 transition: 'all 0.15s',
-                background: currentView === tab.id ? 'rgba(79,195,232,0.15)' : 'transparent',
-                color: currentView === tab.id ? 'var(--accent)' : 'var(--text-secondary)',
+                background: currentView === tab.id ? 'var(--red)' : 'transparent',
+                color: currentView === tab.id ? 'white' : 'rgba(255,255,255,0.6)',
               }}
+              onMouseEnter={e => { if (currentView !== tab.id) e.currentTarget.style.background = 'rgba(255,255,255,0.1)' }}
+              onMouseLeave={e => { if (currentView !== tab.id) e.currentTarget.style.background = 'transparent' }}
             >
               {tab.label}
             </button>
@@ -60,24 +67,27 @@ export default function NavBar({ currentView, onViewChange }) {
       {/* User info + logout */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--ice)' }}>
+          <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'white' }}>
             {user?.name}
           </div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'capitalize' }}>
+          <div style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.5)', textTransform: 'capitalize', letterSpacing: '0.06em' }}>
             {user?.role}
           </div>
         </div>
         <button
           onClick={logout}
           style={{
-            width: '32px', height: '32px',
-            borderRadius: '8px',
-            background: 'var(--navy-light)',
-            border: '1px solid var(--navy-border)',
-            color: 'var(--text-secondary)',
+            width: '34px', height: '34px',
+            borderRadius: '6px',
+            background: 'rgba(255,255,255,0.08)',
+            border: '1px solid rgba(255,255,255,0.15)',
+            color: 'rgba(255,255,255,0.6)',
             cursor: 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
+            transition: 'all 0.15s',
           }}
+          onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.15)'; e.currentTarget.style.color = 'white' }}
+          onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.08)'; e.currentTarget.style.color = 'rgba(255,255,255,0.6)' }}
           title="Logout"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

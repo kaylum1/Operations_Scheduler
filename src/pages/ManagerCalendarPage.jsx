@@ -5,143 +5,144 @@ import MonthNav from '../components/MonthNav'
 import StatusPill from '../components/StatusPill'
 
 export default function ManagerCalendarPage() {
-  const {
-    resorts, employees, currentMonth,
-    getAvailability, setAvailabilityDay,
-    isScheduled, toggleScheduled,
-    autoSchedule,
-  } = useApp()
-
+  const { resorts, employees, currentMonth, getAvailability, setAvailabilityDay, isScheduled, toggleScheduled, autoSchedule } = useApp()
   const [activeResort, setActiveResort] = useState(null)
+  const [autoMsg, setAutoMsg] = useState(null)
 
-  const days = eachDayOfInterval({
-    start: startOfMonth(currentMonth),
-    end: endOfMonth(currentMonth),
-  })
-
+  const days = eachDayOfInterval({ start: startOfMonth(currentMonth), end: endOfMonth(currentMonth) })
   const displayResorts = activeResort
     ? resorts.filter(r => r.id === activeResort && r.active)
     : resorts.filter(r => r.active)
+
+  const handleAuto = (resortId, resortName) => {
+    autoSchedule(resortId)
+    setAutoMsg(`Schedule generated for ${resortName}`)
+    setTimeout(() => setAutoMsg(null), 3000)
+  }
 
   return (
     <div className="animate-fadeIn" style={{ padding: '1.5rem' }}>
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h2 style={{ fontFamily: 'Syne', fontSize: '1.3rem', fontWeight: 700 }}>Schedule</h2>
-          <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
-            Manager view · all resorts
+          <h2 style={{ fontWeight: 800, fontSize: '1.3rem', color: 'var(--teal-dark)', letterSpacing: '-0.02em' }}>
+            Schedule
+          </h2>
+          <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '3px' }}>
+            All resorts · {format(currentMonth, 'MMMM yyyy')}
           </p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-          <MonthNav />
-        </div>
+        <MonthNav />
       </div>
+
+      {/* Toast */}
+      {autoMsg && (
+        <div className="animate-slideDown" style={{
+          background: 'var(--teal)', color: 'white',
+          padding: '10px 18px', borderRadius: '8px',
+          fontSize: '0.85rem', fontWeight: 500,
+          marginBottom: '1rem', display: 'inline-flex', alignItems: 'center', gap: '8px',
+          boxShadow: 'var(--shadow-md)',
+        }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          {autoMsg}
+        </div>
+      )}
 
       {/* Resort filter tabs */}
       <div style={{ display: 'flex', gap: '6px', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
-        <button
-          onClick={() => setActiveResort(null)}
-          style={{
-            padding: '6px 14px',
-            borderRadius: '20px',
-            fontSize: '0.82rem',
-            fontWeight: 500,
-            border: '1px solid',
-            cursor: 'pointer',
-            transition: 'all 0.15s',
-            borderColor: activeResort === null ? 'var(--accent)' : 'var(--navy-border)',
-            background: activeResort === null ? 'rgba(79,195,232,0.12)' : 'transparent',
-            color: activeResort === null ? 'var(--accent)' : 'var(--text-secondary)',
-          }}
-        >
-          All Resorts
-        </button>
-        {resorts.filter(r => r.active).map(resort => (
-          <button
-            key={resort.id}
-            onClick={() => setActiveResort(resort.id)}
-            style={{
-              padding: '6px 14px',
-              borderRadius: '20px',
-              fontSize: '0.82rem',
-              fontWeight: 500,
-              border: '1px solid',
-              cursor: 'pointer',
-              transition: 'all 0.15s',
-              borderColor: activeResort === resort.id ? 'var(--accent)' : 'var(--navy-border)',
-              background: activeResort === resort.id ? 'rgba(79,195,232,0.12)' : 'transparent',
-              color: activeResort === resort.id ? 'var(--accent)' : 'var(--text-secondary)',
-            }}
-          >
-            {resort.name}
-          </button>
-        ))}
+        {[{ id: null, name: 'All Resorts' }, ...resorts.filter(r => r.active)].map(resort => {
+          const active = activeResort === resort.id
+          return (
+            <button
+              key={resort.id ?? 'all'}
+              onClick={() => setActiveResort(resort.id)}
+              style={{
+                padding: '6px 14px',
+                borderRadius: '20px',
+                fontSize: '0.82rem',
+                fontWeight: 600,
+                border: '1px solid',
+                cursor: 'pointer',
+                transition: 'all 0.12s',
+                borderColor: active ? 'var(--teal)' : 'var(--mid-grey)',
+                background: active ? 'var(--teal)' : 'white',
+                color: active ? 'white' : 'var(--text-mid)',
+                boxShadow: active ? 'var(--shadow-sm)' : 'none',
+              }}
+            >
+              {resort.name}
+            </button>
+          )
+        })}
       </div>
 
-      {/* Resorts */}
+      {/* Resort grids */}
       {displayResorts.map(resort => {
-        const resortEmployees = employees.filter(e => e.resortId === resort.id)
+        const resortEmps = employees.filter(e => e.resortId === resort.id)
+
+        // Count scheduled days per employee for fair scheduling indicator
+        const scheduledCounts = {}
+        resortEmps.forEach(e => {
+          scheduledCounts[e.id] = days.filter(d => isScheduled(e.id, format(d, 'yyyy-MM-dd'))).length
+        })
 
         return (
           <div key={resort.id} style={{
-            marginBottom: '2rem',
-            background: 'var(--navy-mid)',
-            border: '1px solid var(--navy-border)',
-            borderRadius: '16px',
+            marginBottom: '1.5rem',
+            background: 'white',
+            border: '1px solid var(--mid-grey)',
+            borderRadius: '10px',
             overflow: 'hidden',
+            boxShadow: 'var(--shadow-sm)',
           }}>
             {/* Resort header */}
             <div style={{
-              padding: '14px 20px',
-              borderBottom: '1px solid var(--navy-border)',
+              padding: '12px 18px',
+              borderBottom: '2px solid var(--teal)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              background: 'rgba(0,0,0,0.2)',
+              background: 'var(--teal-dark)',
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <h3 style={{ fontFamily: 'Syne', fontWeight: 700, fontSize: '1rem', color: 'var(--ice)' }}>
-                  {resort.name}
-                </h3>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <h3 style={{ fontWeight: 700, fontSize: '0.95rem', color: 'white' }}>{resort.name}</h3>
                 <span style={{
-                  padding: '2px 10px',
-                  borderRadius: '20px',
-                  fontSize: '0.68rem',
-                  fontWeight: 600,
-                  fontFamily: 'Syne',
-                  letterSpacing: '0.06em',
-                  background: resort.mode === 'manager_assigned' ? 'rgba(79,195,232,0.12)' : 'rgba(34,197,94,0.12)',
-                  color: resort.mode === 'manager_assigned' ? 'var(--accent)' : 'var(--green)',
-                  border: `1px solid ${resort.mode === 'manager_assigned' ? 'rgba(79,195,232,0.3)' : 'rgba(34,197,94,0.3)'}`,
+                  padding: '2px 10px', borderRadius: '20px',
+                  fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.07em',
+                  background: resort.mode === 'manager_assigned' ? 'rgba(232,19,26,0.2)' : 'rgba(22,163,74,0.2)',
+                  color: resort.mode === 'manager_assigned' ? '#ff6b6e' : '#4ade80',
+                  border: `1px solid ${resort.mode === 'manager_assigned' ? 'rgba(232,19,26,0.4)' : 'rgba(22,163,74,0.4)'}`,
                 }}>
                   {resort.mode === 'manager_assigned' ? 'MANAGED' : 'SELF-MANAGED'}
+                </span>
+                <span style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.5)' }}>
+                  {resortEmps.length} staff
                 </span>
               </div>
 
               {resort.mode === 'manager_assigned' && (
                 <button
-                  onClick={() => autoSchedule(resort.id)}
+                  onClick={() => handleAuto(resort.id, resort.name)}
                   style={{
-                    padding: '7px 16px',
-                    borderRadius: '8px',
-                    fontSize: '0.8rem',
+                    padding: '6px 14px',
+                    borderRadius: '6px',
+                    fontSize: '0.78rem',
                     fontWeight: 600,
-                    fontFamily: 'Syne',
-                    border: '1px solid rgba(79,195,232,0.4)',
-                    background: 'rgba(79,195,232,0.1)',
-                    color: 'var(--accent)',
+                    border: '1px solid var(--red)',
+                    background: 'var(--red)',
+                    color: 'white',
                     cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    transition: 'all 0.15s',
+                    display: 'flex', alignItems: 'center', gap: '6px',
+                    transition: 'all 0.12s',
                   }}
-                  onMouseEnter={e => e.currentTarget.style.background = 'rgba(79,195,232,0.2)'}
-                  onMouseLeave={e => e.currentTarget.style.background = 'rgba(79,195,232,0.1)'}
+                  onMouseEnter={e => e.currentTarget.style.background = 'var(--red-dark)'}
+                  onMouseLeave={e => e.currentTarget.style.background = 'var(--red)'}
                 >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
                   </svg>
                   Auto-Schedule
                 </button>
@@ -152,48 +153,65 @@ export default function ManagerCalendarPage() {
             <div style={{ overflowX: 'auto' }}>
               <table style={{ borderCollapse: 'collapse', minWidth: '100%' }}>
                 <thead>
-                  <tr>
+                  <tr style={{ background: 'var(--off-white)' }}>
                     <th style={{
                       padding: '10px 16px',
                       textAlign: 'left',
-                      fontSize: '0.75rem',
-                      fontWeight: 600,
-                      fontFamily: 'Syne',
-                      color: 'var(--text-secondary)',
-                      borderBottom: '1px solid var(--navy-border)',
-                      position: 'sticky',
-                      left: 0,
-                      background: 'var(--navy-mid)',
+                      fontSize: '0.7rem',
+                      fontWeight: 700,
+                      color: 'var(--text-mid)',
+                      letterSpacing: '0.07em',
+                      borderBottom: '1px solid var(--mid-grey)',
+                      position: 'sticky', left: 0,
+                      background: 'var(--off-white)',
                       zIndex: 10,
-                      minWidth: '110px',
+                      minWidth: '120px',
                       whiteSpace: 'nowrap',
                     }}>
                       EMPLOYEE
                     </th>
+                    {resort.mode === 'manager_assigned' && (
+                      <th style={{
+                        padding: '10px 8px',
+                        textAlign: 'center',
+                        fontSize: '0.68rem',
+                        fontWeight: 700,
+                        color: 'var(--text-muted)',
+                        letterSpacing: '0.05em',
+                        borderBottom: '1px solid var(--mid-grey)',
+                        position: 'sticky', left: '120px',
+                        background: 'var(--off-white)',
+                        zIndex: 10,
+                        minWidth: '40px',
+                        whiteSpace: 'nowrap',
+                        borderRight: '1px solid var(--mid-grey)',
+                      }}>
+                        DAYS
+                      </th>
+                    )}
                     {days.map(day => {
                       const isWknd = isSaturday(day) || isSunday(day)
                       const today = isToday(day)
                       return (
                         <th key={day.toISOString()} style={{
-                          padding: '6px 3px',
+                          padding: '6px 2px',
                           textAlign: 'center',
-                          borderBottom: '1px solid var(--navy-border)',
-                          background: today ? 'rgba(79,195,232,0.06)' : 'var(--navy-mid)',
-                          minWidth: '44px',
+                          borderBottom: '1px solid var(--mid-grey)',
+                          background: today ? 'rgba(13,74,94,0.05)' : 'var(--off-white)',
+                          minWidth: '42px',
+                          borderLeft: today ? '2px solid var(--teal)' : 'none',
                         }}>
                           <div style={{
-                            fontSize: '0.65rem',
-                            color: isWknd ? 'var(--accent)' : 'var(--text-muted)',
-                            fontWeight: 600,
-                            fontFamily: 'Syne',
-                            marginBottom: '2px',
+                            fontSize: '0.6rem', fontWeight: 700,
+                            color: isWknd ? 'var(--teal)' : 'var(--text-muted)',
+                            letterSpacing: '0.05em', marginBottom: '1px',
                           }}>
                             {format(day, 'EEE').toUpperCase()}
                           </div>
                           <div style={{
                             fontSize: '0.78rem',
-                            fontWeight: today ? 700 : 400,
-                            color: today ? 'var(--accent)' : isWknd ? 'var(--ice-dim)' : 'var(--text-secondary)',
+                            fontWeight: today ? 800 : 400,
+                            color: today ? 'var(--teal)' : 'var(--text-mid)',
                           }}>
                             {format(day, 'd')}
                           </div>
@@ -203,35 +221,51 @@ export default function ManagerCalendarPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {resortEmployees.map((emp, empIdx) => (
-                    <tr key={emp.id}>
+                  {resortEmps.map((emp, idx) => (
+                    <tr key={emp.id} style={{ background: idx % 2 === 0 ? 'white' : 'var(--off-white)' }}>
                       <td style={{
-                        padding: '8px 16px',
+                        padding: '7px 16px',
                         fontSize: '0.85rem',
-                        fontWeight: 500,
-                        color: 'var(--ice)',
-                        borderBottom: empIdx < resortEmployees.length - 1 ? '1px solid var(--navy-border)' : 'none',
-                        position: 'sticky',
-                        left: 0,
-                        background: 'var(--navy-mid)',
+                        fontWeight: 600,
+                        color: 'var(--text-dark)',
+                        borderBottom: idx < resortEmps.length - 1 ? '1px solid var(--light-grey)' : 'none',
+                        position: 'sticky', left: 0,
+                        background: idx % 2 === 0 ? 'white' : 'var(--off-white)',
                         zIndex: 5,
                         whiteSpace: 'nowrap',
                       }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <div style={{
-                            width: '26px', height: '26px',
-                            borderRadius: '50%',
-                            background: 'rgba(79,195,232,0.12)',
-                            color: 'var(--accent)',
+                            width: '26px', height: '26px', borderRadius: '50%',
+                            background: 'var(--teal)', color: 'white',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            fontSize: '0.7rem', fontWeight: 700, fontFamily: 'Syne',
-                            flexShrink: 0,
+                            fontSize: '0.7rem', fontWeight: 700, flexShrink: 0,
                           }}>
                             {emp.name[0]}
                           </div>
                           {emp.name}
                         </div>
                       </td>
+                      {resort.mode === 'manager_assigned' && (
+                        <td style={{
+                          padding: '7px 8px',
+                          textAlign: 'center',
+                          borderBottom: idx < resortEmps.length - 1 ? '1px solid var(--light-grey)' : 'none',
+                          borderRight: '1px solid var(--mid-grey)',
+                          position: 'sticky', left: '120px',
+                          background: idx % 2 === 0 ? 'white' : 'var(--off-white)',
+                          zIndex: 5,
+                        }}>
+                          <span style={{
+                            fontSize: '0.78rem', fontWeight: 700,
+                            color: scheduledCounts[emp.id] > 0 ? 'var(--teal)' : 'var(--text-muted)',
+                            background: scheduledCounts[emp.id] > 0 ? 'rgba(13,74,94,0.08)' : 'transparent',
+                            padding: '2px 6px', borderRadius: '4px',
+                          }}>
+                            {scheduledCounts[emp.id]}
+                          </span>
+                        </td>
+                      )}
                       {days.map(day => {
                         const dateStr = format(day, 'yyyy-MM-dd')
                         const status = getAvailability(emp.id, dateStr)
@@ -240,34 +274,33 @@ export default function ManagerCalendarPage() {
 
                         return (
                           <td key={dateStr} style={{
-                            padding: '6px 3px',
+                            padding: '5px 3px',
                             textAlign: 'center',
-                            borderBottom: empIdx < resortEmployees.length - 1 ? '1px solid rgba(36,48,68,0.5)' : 'none',
-                            background: today ? 'rgba(79,195,232,0.03)' : 'transparent',
+                            borderBottom: idx < resortEmps.length - 1 ? '1px solid var(--light-grey)' : 'none',
+                            background: today ? 'rgba(13,74,94,0.03)' : 'transparent',
+                            borderLeft: today ? '2px solid rgba(13,74,94,0.1)' : 'none',
                           }}>
                             <div style={{ display: 'flex', justifyContent: 'center' }}>
                               <StatusPill
                                 status={status}
                                 scheduled={scheduled}
-                                onChange={(newStatus) => {
-                                  setAvailabilityDay(emp.id, dateStr, newStatus)
-                                }}
+                                onChange={(s) => setAvailabilityDay(emp.id, dateStr, s)}
                                 compact
                               />
                             </div>
                             {resort.mode === 'manager_assigned' && (
                               <button
                                 onClick={() => toggleScheduled(emp.id, dateStr)}
-                                title={scheduled ? 'Remove from schedule' : 'Add to schedule'}
+                                title={scheduled ? 'Remove from schedule' : 'Schedule this day'}
                                 style={{
-                                  marginTop: '3px',
+                                  marginTop: '2px',
                                   width: '100%',
-                                  height: '4px',
+                                  height: '3px',
                                   borderRadius: '2px',
-                                  background: scheduled ? 'var(--accent)' : 'transparent',
+                                  background: scheduled ? 'var(--red)' : 'var(--light-grey)',
                                   border: 'none',
                                   cursor: 'pointer',
-                                  transition: 'background 0.15s',
+                                  transition: 'background 0.12s',
                                 }}
                               />
                             )}
@@ -284,29 +317,33 @@ export default function ManagerCalendarPage() {
       })}
 
       {/* Legend */}
-      <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginTop: '0.5rem' }}>
+      <div style={{
+        display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'center',
+        padding: '12px 16px',
+        background: 'white', borderRadius: '8px', border: '1px solid var(--mid-grey)',
+        boxShadow: 'var(--shadow-sm)',
+      }}>
         {[
-          { label: 'Available', color: 'var(--green)', letter: 'A' },
-          { label: 'Not Available', color: 'var(--red)', letter: 'N' },
-          { label: 'Holiday', color: 'var(--holiday)', letter: 'H' },
-          { label: 'Scheduled', color: 'var(--accent)', dot: true },
+          { label: 'Available', color: 'var(--green)', bg: 'var(--green-bg)', border: 'var(--green-border)', letter: 'A' },
+          { label: 'Not Available', color: 'var(--red)', bg: 'var(--red-bg)', border: 'var(--red-border)', letter: 'N' },
+          { label: 'Holiday', color: 'var(--amber)', bg: 'var(--amber-bg)', border: 'var(--amber-border)', letter: 'H' },
         ].map(item => (
           <div key={item.label} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            {item.dot ? (
-              <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: item.color }}/>
-            ) : (
-              <div style={{
-                width: '20px', height: '20px', borderRadius: '4px',
-                background: `${item.color}20`, border: `1px solid ${item.color}50`,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: '0.65rem', fontWeight: 700, color: item.color, fontFamily: 'Syne',
-              }}>{item.letter}</div>
-            )}
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{item.label}</span>
+            <div style={{
+              width: '22px', height: '18px', borderRadius: '3px',
+              background: item.bg, border: `1px solid ${item.border}`,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: '0.62rem', fontWeight: 700, color: item.color,
+            }}>{item.letter}</div>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 500 }}>{item.label}</span>
           </div>
         ))}
-        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginLeft: 'auto' }}>
-          Tap any cell to edit · Blue bar = scheduled
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div style={{ width: '24px', height: '4px', borderRadius: '2px', background: 'var(--red)' }}/>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 500 }}>Scheduled (red bar)</span>
+        </div>
+        <div style={{ marginLeft: 'auto', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+          Tap cell to edit · Tap bar to toggle scheduled
         </div>
       </div>
     </div>
