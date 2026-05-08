@@ -1,3 +1,31 @@
+/**
+ * ============================================================
+ * FILE: src/pages/LoginPage.jsx
+ * SECTION: Login / Landing Page
+ * ============================================================
+ *
+ * This is the first page users see. In this prototype it shows
+ * clickable profiles to simulate different logins.
+ *
+ * IN PRODUCTION this page will:
+ *   - Show an email input field
+ *   - Send a magic link to the entered email address
+ *   - The employee clicks the link and is automatically logged in
+ *   - No passwords needed
+ *
+ * HOW TO ADD YOUR LOGO HERE TOO:
+ *   Find the <img> tag below and change "/logo-dog.png" to your filename.
+ *   Same instructions as NavBar.jsx.
+ *
+ * HOW TO CHANGE THE CARD HEADER COLOUR:
+ *   Find "background: 'var(--teal)'" in the card header section.
+ *
+ * HOW TO CHANGE THE WELCOME TEXT:
+ *   Find "Welcome back" and the subtitle text below it.
+ * ============================================================
+ */
+
+
 import { useApp } from '../AppContext'
 
 export default function LoginPage() {

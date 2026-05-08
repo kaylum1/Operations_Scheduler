@@ -1,3 +1,33 @@
+/**
+ * ============================================================
+ * FILE: src/pages/ManagePage.jsx
+ * SECTION: Manager Settings — manage resorts and staff
+ * ============================================================
+ *
+ * This page is shown to managers when they click the "Manage"
+ * tab. It lets the manager:
+ *   - Add new resorts (name + scheduling mode)
+ *   - Edit resort names inline
+ *   - Toggle resorts active/inactive (hidden from schedule view)
+ *   - Switch a resort between Manager Assigns and Self-Managed modes
+ *   - Add / remove staff members within each resort
+ *   - Copy a magic invite link for each staff member
+ *
+ * HOW MAGIC LINKS WORK (prototype):
+ *   Clicking "Invite Link" on a staff member copies a URL to clipboard.
+ *   In production, this will send an email with a login token.
+ *   The URL format is: https://yoursite.com?token=EMPLOYEE_ID
+ *
+ * HOW TO CHANGE THE "ADD RESORT" BUTTON COLOUR:
+ *   Find the Add Resort button and change background: 'var(--red)'
+ *
+ * HOW TO ADD EXTRA FIELDS TO AN EMPLOYEE:
+ *   Add properties to the addEmployee() call in AppContext.jsx,
+ *   then add input fields here in the showAddEmp section.
+ * ============================================================
+ */
+
+
 import { useState } from 'react'
 import { useApp } from '../AppContext'
 

@@ -1,66 +1,104 @@
+/**
+ * ============================================================
+ * FILE: src/index.css
+ * SECTION: Global Styles & CSS Variables
+ * ============================================================
+ *
+ * This file controls the ENTIRE colour scheme and base styles
+ * for the app. All colours are defined as CSS variables at the
+ * top inside :root { } — change them here and they update
+ * everywhere automatically.
+ *
+ * HOW TO CHANGE COLOURS:
+ *   - Brand teal (header, buttons):  change --teal and --teal-dark
+ *   - Brand red (accents, CTA):      change --red
+ *   - Page background:               change --off-white
+ *   - Card backgrounds:              change the 'background: white' in components
+ *
+ * HOW TO CHANGE FONTS:
+ *   - The @import line at the top loads Google Fonts
+ *   - Replace 'Inter' with any Google Font name
+ *   - Update font-family in the body { } rule below
+ * ============================================================
+ */
+
+/* ── Google Fonts import ──────────────────────────────────── */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
+/* ── Brand colour variables ───────────────────────────────── */
 :root {
-  /* Verbier Delivery brand colours */
-  --teal: #0d4a5e;
-  --teal-dark: #083242;
-  --teal-mid: #155e75;
-  --teal-light: #1a7a96;
+  /* === PRIMARY BRAND COLOURS === */
+  /* Teal — used for header, primary buttons, accents */
+  --teal:        #0d4a5e;   /* ← CHANGE THIS to update the main brand teal */
+  --teal-dark:   #083242;   /* ← Darker teal for header background         */
+  --teal-mid:    #155e75;
+  --teal-light:  #1a7a96;
   --teal-border: #1e6a82;
-  --teal-hover: #0a3d50;
+  --teal-hover:  #0a3d50;
 
-  --red: #e8131a;
-  --red-dark: #c01018;
-  --red-light: #ff2a31;
-  --red-bg: rgba(232, 19, 26, 0.10);
-  --red-border: rgba(232, 19, 26, 0.30);
+  /* Red — used for CTA buttons, scheduled bars, border stripe */
+  --red:         #e8131a;   /* ← CHANGE THIS to update the brand red        */
+  --red-dark:    #c01018;
+  --red-light:   #ff2a31;
+  --red-bg:      rgba(232, 19, 26, 0.10);
+  --red-border:  rgba(232, 19, 26, 0.30);
 
-  --white: #ffffff;
-  --off-white: #f5f7f8;
-  --light-grey: #eef1f3;
-  --mid-grey: #d1d9de;
-  --text-dark: #0d1f26;
-  --text-mid: #3d6070;
-  --text-muted: #7a9aaa;
+  /* === PAGE & CARD BACKGROUNDS === */
+  --white:       #ffffff;
+  --off-white:   #f5f7f8;   /* ← Page background colour                    */
+  --light-grey:  #eef1f3;
+  --mid-grey:    #d1d9de;
 
-  --green: #16a34a;
-  --green-bg: rgba(22, 163, 74, 0.10);
-  --green-border: rgba(22, 163, 74, 0.30);
+  /* === TEXT COLOURS === */
+  --text-dark:   #0d1f26;   /* ← Main body text                            */
+  --text-mid:    #3d6070;   /* ← Secondary text                            */
+  --text-muted:  #7a9aaa;   /* ← Placeholder / hint text                   */
 
-  --amber: #d97706;
-  --amber-bg: rgba(217, 119, 6, 0.10);
-  --amber-border: rgba(217, 119, 6, 0.30);
+  /* === STATUS COLOURS (availability pills) === */
+  --green:       #16a34a;
+  --green-bg:    rgba(22, 163, 74, 0.10);
+  --green-border:rgba(22, 163, 74, 0.30);
 
-  --shadow-sm: 0 1px 3px rgba(13,31,38,0.08), 0 1px 2px rgba(13,31,38,0.06);
-  --shadow-md: 0 4px 12px rgba(13,31,38,0.10), 0 2px 4px rgba(13,31,38,0.06);
-  --shadow-lg: 0 10px 30px rgba(13,31,38,0.12), 0 4px 8px rgba(13,31,38,0.08);
+  --amber:       #d97706;
+  --amber-bg:    rgba(217, 119, 6, 0.10);
+  --amber-border:rgba(217, 119, 6, 0.30);
+
+  /* === SHADOWS === */
+  --shadow-sm:   0 1px 3px rgba(13,31,38,0.08), 0 1px 2px rgba(13,31,38,0.06);
+  --shadow-md:   0 4px 12px rgba(13,31,38,0.10), 0 2px 4px rgba(13,31,38,0.06);
+  --shadow-lg:   0 10px 30px rgba(13,31,38,0.12), 0 4px 8px rgba(13,31,38,0.08);
 }
 
+/* ── Base reset ───────────────────────────────────────────── */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* ── Body / base font ─────────────────────────────────────── */
 body {
-  background-color: var(--off-white);
+  background-color: var(--off-white);  /* ← Page background */
   color: var(--text-dark);
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', sans-serif;    /* ← Change font family here */
   min-height: 100vh;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
+/* ── Custom scrollbar ─────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--light-grey); }
 ::-webkit-scrollbar-thumb { background: var(--mid-grey); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
 
+/* ── Animations ───────────────────────────────────────────── */
+/* Used on page transitions and dropdowns */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 @keyframes slideDown {
   from { opacity: 0; transform: translateY(-6px); }
-  to { opacity: 1; transform: translateY(0); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-.animate-fadeIn { animation: fadeIn 0.25s ease forwards; }
-.animate-slideDown { animation: slideDown 0.2s ease forwards; }
+.animate-fadeIn   { animation: fadeIn    0.25s ease forwards; }
+.animate-slideDown{ animation: slideDown 0.20s ease forwards; }

@@ -1,3 +1,35 @@
+/**
+ * ============================================================
+ * FILE: src/pages/ManagerCalendarPage.jsx
+ * SECTION: Manager Schedule View — full grid of all resorts
+ * ============================================================
+ *
+ * This page is shown to managers when they click the "Schedule"
+ * tab. It displays a horizontal scrollable spreadsheet-style
+ * grid for each resort, showing every employee x every day.
+ *
+ * KEY FEATURES:
+ *   - Filter tabs to view all resorts or one at a time
+ *   - Each resort row shows: employee name, days-worked counter,
+ *     then one cell per day of the month
+ *   - Manager can tap any cell to edit availability
+ *   - Blue bar under a cell = that employee is scheduled that day
+ *     (tap bar to toggle scheduled on/off)
+ *   - "Auto-Schedule" button on MANAGED resorts runs fair distribution
+ *   - Self-managed resorts: no scheduling bar, employees handle it
+ *
+ * HOW TO CHANGE RESORT HEADER COLOUR:
+ *   Find "background: 'var(--teal-dark)'" in the resort header section
+ *
+ * HOW TO HIDE THE DAYS-WORKED COUNTER COLUMN:
+ *   Find the block commented "DAYS column" and remove it
+ *
+ * HOW TO CHANGE THE SCHEDULED BAR COLOUR:
+ *   Find "background: 'var(--red)'" in the scheduled bar button
+ * ============================================================
+ */
+
+
 import { useState } from 'react'
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSaturday, isSunday, isToday } from 'date-fns'
 import { useApp } from '../AppContext'
