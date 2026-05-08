@@ -356,7 +356,7 @@ export default function EmployeeCalendarPage() {
               return (
                 <div
                   key={dateStr}
-                  onClick={() => setSelectedDate(isSelected ? null : day)}  /* Toggle selection */
+                  onClick={() => setSelectedDate(day)} /* Toggle selection */
                   style={{
                     padding: '6px 4px', minHeight: '68px',
                     borderRight:  (i % 7 !== 6) ? '1px solid var(--light-grey)' : 'none',
